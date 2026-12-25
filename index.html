@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Harmonic Lab – Physics of Sound & Just Intonation (EN / CZ)</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #162032; --border: #2a3a54;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+    --ji: #10b981; --tet: #f59e0b; --tartini: #ec4899;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; touch-action: manipulation; }
+  body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); display: flex; flex-direction: column; gap: 14px; max-width: 1250px; margin-inline: auto; }
+  header { background: var(--panel); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  header h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
+  header p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+  .lang-switch { display: flex; background: #0b1120; border: 2px solid var(--ji); border-radius: 10px; overflow: hidden; }
+  .lang-btn { background: transparent; color: var(--text); border: none; padding: 8px 14px; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
+  .lang-btn.active { background: var(--ji); color: #022c22; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+  button, select { background: #0b1120; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  button.active-ji { background: var(--ji); color: #022c22; border-color: var(--ji); }
+  button.active-tet { background: var(--tet); color: #451a03; border-color: var(--tet); }
+  button.danger { background: #dc2626; color: white; border-color: #dc2626; }
+  button.btn-export { background: #0284c7; color: white; border-color: #0284c7; }
+  .workspace { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; }
+  @media (max-width: 880px) { .workspace { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card h2 { margin: 0; font-size: 0.95rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .lattice-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  @media (max-width: 680px) { .lattice-grid { grid-template-columns: repeat(4, 1fr); } }
+  .node-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 4px; border-radius: 8px; background: #0b1120; border: 1px solid var(--border); min-height: 60px; text-align: center; }
+  .node-btn.active { background: var(--ji); color: #022c22; border-color: #a7f3d0; font-weight: bold; }
+  .node-btn.tet.active { background: var(--tet); color: #451a03; border-color: #fde68a; }
+  .r-main { font-size: 0.92rem; font-weight: 800; }
+  .r-sub { font-size: 0.68rem; opacity: 0.85; }
+  .fretboard { display: flex; flex-direction: column; gap: 4px; background: #291d18; padding: 10px; border-radius: 8px; border: 1px solid #573d32; overflow-x: auto; }
+  .string-row { display: flex; align-items: center; gap: 3px; }
+  .string-label { width: 36px; font-size: 0.72rem; color: #d6ccc2; font-weight: bold; }
+  .fret { flex: 1; min-width: 36px; height: 26px; background: #3f2e26; border-right: 2px solid #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #f8fafc; cursor: pointer; border-radius: 3px; }
+  .fret.active { background: var(--accent); color: #082f49; font-weight: bold; }
+  canvas { width: 100%; height: auto; background: #060a14; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .info-box { background: #0b1120; padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.82rem; line-height: 1.5; }
+  .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .q-card { background: #0b1120; padding: 12px; border-radius: 8px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .q-title { font-weight: 700; font-size: 0.84rem; }
+  .q-opt { text-align: left; background: #162032; color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; }
+  .q-opt:hover { border-color: var(--accent); }
+  .q-opt.correct { background: #064e3b; border-color: #10b981; color: #a7f3d0; font-weight: 600; }
+  .q-opt.wrong { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+  .q-feedback { font-size: 0.76rem; color: var(--muted); min-height: 18px; }
+  footer { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="uiTitle">Harmonic Lab – Physics of Sound & Just Intonation</h1>
+    <p id="uiSubtitle">Interactive Euler Lattice (13-limit), Lissajous Phase Oscilloscope & Acoustic Beat Analyzer</p>
+  </div>
+  <div class="lang-switch">
+    <button class="lang-btn active" id="langEN" onclick="setLang('en')">🇬🇧 ENGLISH</button>
+    <button class="lang-btn" id="langCZ" onclick="setLang('cz')">🇨🇿 ČEŠTINA</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button id="btnJI" class="active-ji" onclick="setMode('JI')">Just Intonation (Pure)</button>
+  <button id="btnTET" onclick="setMode('12TET')">12-TET (Standard Piano)</button>
+  <select id="waveSel" onchange="updateWave()">
+    <option value="triangle">Triangle (Soft Harmonics)</option>
+    <option value="sine">Sine (Pure Fundamental 1f)</option>
+    <option value="sawtooth">Sawtooth (All Harmonics 1f,2f,3f...)</option>
+  </select>
+  <button class="danger" id="stopBtn" onclick="stopAll()">⏹ Stop All</button>
+  <button id="sclBtn" onclick="exportScala()">💾 Export .SCL</button>
+</div>
+
+<div class="workspace">
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    <div class="card">
+      <h2>
+        <span id="gridHeader">1. Harmonic Frequency Lattice (13-Limit Just Intonation)</span>
+        <span id="countLabel" style="font-size:0.8rem; color:var(--muted);">0 tones</span>
+      </h2>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button onclick="preset([[1,1],[5,4],[3,2]])" id="pMaj">Major Triad (4:5:6)</button>
+        <button onclick="preset([[1,1],[6,5],[3,2]])" id="pMin">Minor Triad (10:12:15)</button>
+        <button onclick="preset([[1,1],[5,4],[3,2],[7,4]])" id="pDom7">Harmonic 7th (4:5:6:7)</button>
+        <button onclick="preset([[1,1],[5,4],[3,2],[7,4],[9,8],[11,8],[13,8]])" id="pSpec">Spectral 13-Limit</button>
+      </div>
+      <div class="lattice-grid" id="grid"></div>
+    </div>
+
+    <div class="card">
+      <h2><span id="gtrHeader">2. Guitar Fretboard (12-TET Equal Temperament Comparison)</span></h2>
+      <div class="fretboard" id="fretboard"></div>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    <div class="card">
+      <h2>
+        <span id="scopeHeader">3. 2D Lissajous Phase Oscilloscope</span>
+        <button class="btn-export" id="pngBtn" onclick="exportScopePNG()">📷 Save PNG</button>
+      </h2>
+      <canvas id="scope" width="460" height="220"></canvas>
+      <div class="info-box" id="scopeTip"></div>
+    </div>
+
+    <div class="card">
+      <h2><span id="analysisHeader">4. Acoustic Beats & Tartini Difference Tones</span></h2>
+      <div class="info-box" id="analysis"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>
+    <span id="quizHeader">Knowledge Check (Acoustics & Harmony Quiz)</span>
+    <span id="quizScore" style="font-size:0.82rem; color:var(--ji);"></span>
+  </h2>
+  <div class="quiz-grid" id="quizContainer"></div>
+</div>
+
+<footer>
+  <div id="footerAuthor"><strong>Harmonic Lab</strong> • Acoustics & Mathematical Music Theory by <strong>Lises Analyses</strong></div>
+  <div><span id="footerLicense">Open Educational Resource (MIT License)</span></div>
+</footer>
+
+<script>
+let lang = 'en', ctx = null, master = null, mode = 'JI', score = 0;
+const base = 261.63; // C4 (Hz)
+const voices = new Map();
+const answeredSet = new Set();
+
+const ratios = [
+  { n: 1, d: 1, en: "Root 1/1", cz: "Základ 1/1" },
+  { n: 9, d: 8, en: "Major 2nd", cz: "Vel. sekunda" },
+  { n: 5, d: 4, en: "Pure 3rd", cz: "Čistá 3" },
+  { n: 4, d: 3, en: "Pure 4th", cz: "Čistá 4" },
+  { n: 3, d: 2, en: "Pure 5th", cz: "Čistá 5" },
+  { n: 5, d: 3, en: "Pure 6th", cz: "Čistá 6" },
+  { n: 7, d: 4, en: "Harmonic 7th", cz: "Alikvot 7" },
+  { n: 15, d: 8, en: "Pure 7th", cz: "Čistá 7" },
+  { n: 2, d: 1, en: "Octave 2/1", cz: "Oktáva 2/1" },
+  { n: 6, d: 5, en: "Minor 3rd", cz: "Malá 3" },
+  { n: 8, d: 5, en: "Minor 6th", cz: "Malá 6" },
+  { n: 11, d: 8, en: "11th Harmonic", cz: "11. alikvot" },
+  { n: 13, d: 8, en: "13th Harmonic", cz: "13. alikvot" },
+  { n: 7, d: 6, en: "Septimal m3", cz: "Sept. m3" }
+];
+
+const i18n = {
+  en: {
+    title: "Harmonic Lab – Physics of Sound & Just Intonation",
+    subtitle: "Interactive Euler Lattice (13-limit), Lissajous Phase Oscilloscope & Acoustic Beat Analyzer",
+    btnJI: "Just Intonation (Pure)", btnTET: "12-TET (Standard Piano)",
+    stopBtn: "⏹ Stop All", sclBtn: "💾 Export .SCL", pngBtn: "📷 Save PNG",
+    gridHeader: "1. Harmonic Frequency Lattice (13-Limit Just Intonation)",
+    gtrHeader: "2. Guitar Fretboard (12-TET Equal Temperament Comparison)",
+    scopeHeader: "3. 2D Lissajous Phase Oscilloscope",
+    analysisHeader: "4. Acoustic Beats & Tartini Difference Tones",
+    quizHeader: "Knowledge Check (Acoustics & Harmony Quiz)",
+    scorePrefix: "Score",
+    pMaj: "Major Triad (4:5:6)", pMin: "Minor Triad (10:12:15)", pDom7: "Harmonic 7th (4:5:6:7)", pSpec: "Spectral 13-Limit",
+    scopeTip: "<strong>Experiment:</strong> Play <em>Major Triad (4:5:6)</em> in <em>Just Intonation</em>—integer ratios lock into a stationary geometric knot. Switch to <em>12-TET</em> and watch the pattern rotate due to acoustic beating!",
+    emptyAnalysis: "Tap two or more tones on the lattice (or guitar fretboard) to hear them and calculate exact frequencies, acoustic beats, and Tartini difference tones.",
+    tonesWord: "tones",
+    footerAuthor: "<strong>Harmonic Lab</strong> • Acoustics & Mathematical Music Theory by <strong>Lises Analyses</strong>",
+    footerLicense: "Open Educational Resource (MIT License)",
+    quiz: [
+      { q: "1. Why does a pure Major Third (5:4) sound completely beatless in Just Intonation?", opts: ["Its frequency ratio is a simple small-integer fraction", "It uses higher volume", "It eliminates all overtones"], ans: 0, exp: "Correct! Simple integer ratios (5:4) align wave peaks periodically without phase drift." },
+      { q: "2. Why does a 2D Lissajous figure slowly rotate in 12-TET tuning?", opts: ["Because 12-TET intervals are slightly irrational, causing continuous phase drift (beats)", "Because the screen refreshes slowly", "Because the fundamental frequency drops"], ans: 0, exp: "Correct! The slight cent deviation between 12-TET and pure integer ratios creates acoustic beating." },
+      { q: "3. What is a Tartini difference tone when playing f₁ = 300 Hz and f₂ = 450 Hz?", opts: ["150 Hz (f₂ − f₁)", "750 Hz (f₂ + f₁)", "135,000 Hz"], ans: 0, exp: "Correct! Non-linear ear mechanics generate an audible difference tone at |f₂ − f₁|." },
+      { q: "4. Which harmonic ratio corresponds to the natural 'Harmonic Seventh'?", opts: ["7:4", "16:9", "9:5"], ans: 0, exp: "Correct! The 7th harmonic (7:4) is ~31 cents flatter than a 12-TET minor seventh." }
+    ]
+  },
+  cz: {
+    title: "Harmonická Laboratoř – Fyzika zvuku & Čisté ladění",
+    subtitle: "Interaktivní Eulerova mřížka (13-limit), Lissajousův osciloskop & analyzátor akustických rázů",
+    btnJI: "Čisté ladění (JI)", btnTET: "12-TET (Klavír / Kytara)",
+    stopBtn: "⏹ Zastavit vše", sclBtn: "💾 Export .SCL", pngBtn: "📷 Uložit PNG",
+    gridHeader: "1. Harmonická mřížka frekvencí (13-Limit Just Intonation)",
+    gtrHeader: "2. Kytarový hmatník (Srovnání s rovnoměrným temperamentem 12-TET)",
+    scopeHeader: "3. 2D Lissajousův fázový osciloskop",
+    analysisHeader: "4. Akustické rázy & Tartiniho rozdílové tóny",
+    quizHeader: "Ověření znalostí (Kvíz z akustiky a harmonie)",
+    scorePrefix: "Skóre",
+    pMaj: "Durový kvintakord (4:5:6)", pMin: "Mollový kvintakord (10:12:15)", pDom7: "Alikvotní septakord (4:5:6:7)", pSpec: "Spektrální 13-Limit",
+    scopeTip: "<strong>Experiment:</strong> Spusť <em>Durový kvintakord (4:5:6)</em> v <em>Čistém ladění</em> – celočíselné poměry se uzamknou do nehybného uzlu. Přepni na <em>12-TET</em> a sleduj otáčení obrazce vlivem akustických rázů!",
+    emptyAnalysis: "Klikni na dva nebo více tónů na mřížce (nebo kytarovém hmatníku) pro přehrání a výpočet frekvencí, rázů a Tartiniho rozdílových tónů.",
+    tonesWord: "tónů",
+    footerAuthor: "<strong>Harmonická Laboratoř</strong> • Akustika a matematická hudební teorie: <strong>Lises Analyses</strong>",
+    footerLicense: "Otevřený vzdělávací zdroj (Licence MIT)",
+    quiz: [
+      { q: "1. Proč zní čistá velká tercie (5:4) v čistém ladění úplně klidně bez rázů?", opts: ["Její frekvenční poměr je tvořen malými celými čísly", "Má vyšší hlasitost", "Neobsahuje žádné alikvotní tóny"], ans: 0, exp: "Správně! Jednoduché celočíselné poměry (5:4) pravidelně srovnávají fázi obou vln." },
+      { q: "2. Proč se 2D Lissajousův obrazec v ladění 12-TET pomalu otáčí?", opts: ["Protože intervaly 12-TET jsou iracionální a dochází k fázovému posunu (rázům)", "Kvůli pomalé obnovovací frekvenci", "Protože klesá základní frekvence"], ans: 0, exp: "Správně! Drobná odchylka v centech mezi 12-TET a čistými poměry způsobuje akustické rázy." },
+      { q: "3. Jaký Tartiniho rozdílový tón vznikne při souzvuku f₁ = 300 Hz a f₂ = 450 Hz?", opts: ["150 Hz (f₂ − f₁)", "750 Hz (f₂ + f₁)", "135 000 Hz"], ans: 0, exp: "Správně! Nelinearita lidského ucha vytváří slyšitelný rozdílový tón |f₂ − f₁|." },
+      { q: "4. Který poměr odpovídá přirozené 'alikvotní septimě'?", opts: ["7:4", "16:9", "9:5"], ans: 0, exp: "Správně! 7. harmonický tón (7:4) je o ~31 centů níže než malá septima v 12-TET." }
+    ]
+  }
+};
+
+function setLang(newLang) {
+  lang = newLang;
+  document.documentElement.lang = lang;
+  document.getElementById('langEN').className = lang === 'en' ? 'lang-btn active' : 'lang-btn';
+  document.getElementById('langCZ').className = lang === 'cz' ? 'lang-btn active' : 'lang-btn';
+  const t = i18n[lang];
+  document.getElementById('uiTitle').textContent = t.title;
+  document.getElementById('uiSubtitle').textContent = t.subtitle;
+  document.getElementById('btnJI').textContent = t.btnJI;
+  document.getElementById('btnTET').textContent = t.btnTET;
+  document.getElementById('stopBtn').textContent = t.stopBtn;
+  document.getElementById('sclBtn').textContent = t.sclBtn;
+  document.getElementById('pngBtn').textContent = t.pngBtn;
+  document.getElementById('gridHeader').textContent = t.gridHeader;
+  document.getElementById('gtrHeader').textContent = t.gtrHeader;
+  document.getElementById('scopeHeader').textContent = t.scopeHeader;
+  document.getElementById('analysisHeader').textContent = t.analysisHeader;
+  document.getElementById('quizHeader').textContent = t.quizHeader;
+  document.getElementById('pMaj').textContent = t.pMaj;
+  document.getElementById('pMin').textContent = t.pMin;
+  document.getElementById('pDom7').textContent = t.pDom7;
+  document.getElementById('pSpec').textContent = t.pSpec;
+  document.getElementById('scopeTip').innerHTML = t.scopeTip;
+  document.getElementById('footerAuthor').innerHTML = t.footerAuthor;
+  document.getElementById('footerLicense').textContent = t.footerLicense;
+  renderGrid(); updateInfo(); renderQuiz();
+}
+
+function unlockAudio() {
+  if (!ctx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    ctx = new AudioContext();
+    master = ctx.createGain();
+    master.gain.value = 0.25;
+    master.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+}
+
+function getFreq(n, d) {
+  if (mode === 'JI') return base * (n / d);
+  const semi = Math.round(12 * Math.log2(n / d));
+  return base * Math.pow(2, semi / 12);
+}
+
+function toggleTone(n, d, forceTET = false) {
+  unlockAudio();
+  const id = `${n}/${d}`;
+  if (voices.has(id)) {
+    const v = voices.get(id);
+    v.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02);
+    setTimeout(() => { try { v.osc.stop(); v.osc.disconnect(); } catch(e){} }, 60);
+    voices.delete(id);
+  } else {
+    const freq = forceTET ? base * (n / d) : getFreq(n, d);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = document.getElementById('waveSel').value;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.setTargetAtTime(0.28, ctx.currentTime, 0.02);
+    osc.connect(gain); gain.connect(master);
+    osc.start();
+    voices.set(id, { osc, gain, freq, n, d, forceTET });
+  }
+  renderGrid(); updateInfo();
+}
+
+function stopAll() {
+  voices.forEach(v => { try { v.osc.stop(); v.osc.disconnect(); } catch(e){} });
+  voices.clear();
+  document.querySelectorAll('.fret').forEach(f => f.classList.remove('active'));
+  renderGrid(); updateInfo();
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnJI').className = m === 'JI' ? 'active-ji' : '';
+  document.getElementById('btnTET').className = m === '12TET' ? 'active-tet' : '';
+  voices.forEach(v => {
+    if (!v.forceTET) {
+      v.freq = getFreq(v.n, v.d);
+      if (ctx) v.osc.frequency.setTargetAtTime(v.freq, ctx.currentTime, 0.02);
+    }
+  });
+  renderGrid(); updateInfo();
+}
+
+function updateWave() {
+  const w = document.getElementById('waveSel').value;
+  voices.forEach(v => { v.osc.type = w; });
+}
+
+function preset(list) {
+  stopAll();
+  list.forEach(([n, d]) => toggleTone(n, d));
+}
+
+function renderGrid() {
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  ratios.forEach(r => {
+    const id = `${r.n}/${r.d}`;
+    const isAct = voices.has(id);
+    const btn = document.createElement('button');
+    btn.className = `node-btn ${mode === '12TET' ? 'tet' : ''} ${isAct ? 'active' : ''}`;
+    btn.onpointerdown = (e) => { e.preventDefault(); toggleTone(r.n, r.d); };
+    btn.innerHTML = `<span class="r-main">${r.n}:${r.d}</span><span class="r-sub">${r[lang]}</span>`;
+    g.appendChild(btn);
+  });
+  document.getElementById('countLabel').textContent = `${voices.size} ${i18n[lang].tonesWord}`;
+}
+
+function renderFretboard() {
+  const fb = document.getElementById('fretboard');
+  const strings = [
+    { name: 'E4', semi: 4 }, { name: 'B3', semi: -1 }, { name: 'G3', semi: -5 },
+    { name: 'D3', semi: -10 }, { name: 'A2', semi: -15 }, { name: 'E2', semi: -20 }
+  ];
+  fb.innerHTML = '';
+  strings.forEach(str => {
+    const row = document.createElement('div');
+    row.className = 'string-row';
+    row.innerHTML = `<div class="string-label">${str.name}</div>`;
+    for (let f = 0; f <= 12; f++) {
+      const fret = document.createElement('div');
+      fret.className = 'fret';
+      fret.textContent = f;
+      fret.onpointerdown = (e) => {
+        e.preventDefault();
+        const num = Math.round(Math.pow(2, (str.semi + f) / 12) * 10000);
+        toggleTone(num, 10000, true);
+        fret.classList.toggle('active');
+      };
+      row.appendChild(fret);
+    }
+    fb.appendChild(row);
+  });
+}
+
+function updateInfo() {
+  const box = document.getElementById('analysis');
+  const arr = Array.from(voices.values()).sort((a, b) => a.freq - b.freq);
+  if (arr.length === 0) {
+    box.textContent = i18n[lang].emptyAnalysis;
+    return;
+  }
+  let txt = `<strong>Frequencies (${mode}):</strong> ` + arr.map(v => `${v.forceTET ? '12-TET' : v.n + ':' + v.d} (<b>${v.freq.toFixed(1)} Hz</b>)`).join(', ');
+  if (arr.length >= 2) {
+    const diff = Math.abs(arr[arr.length - 1].freq - arr[0].freq);
+    txt += `<br><strong>Tartini / Beat Frequency (f_max − f_min):</strong> <b style="color:#ec4899">${diff.toFixed(2)} Hz</b>`;
+  }
+  box.innerHTML = txt;
+}
+
+function exportScala() {
+  let scl = `! harmonic_lab_13limit.scl\n!\n13-Limit Just Intonation Scale\n ${ratios.length}\n!\n`;
+  ratios.forEach(r => { if (r.n !== r.d) scl += ` ${r.n}/${r.d}\n`; });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([scl], { type: 'text/plain' }));
+  a.download = 'harmonic_lab_13limit.scl';
+  a.click();
+}
+
+function exportScopePNG() {
+  const link = document.createElement('a');
+  link.download = `harmonic_lissajous_${mode}_${lang}.png`;
+  link.href = document.getElementById('scope').toDataURL('image/png');
+  link.click();
+}
+
+function startScope() {
+  const canvas = document.getElementById('scope');
+  const c = canvas.getContext('2d');
+  let phase = 0;
+  function loop() {
+    c.fillStyle = 'rgba(6, 10, 20, 0.35)';
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    const arr = Array.from(voices.values());
+    const cx = canvas.width / 2, cy = canvas.height / 2, rad = Math.min(cx, cy) * 0.82;
+    c.beginPath();
+    c.strokeStyle = mode === 'JI' ? '#10b981' : '#f59e0b';
+    c.lineWidth = 2.5;
+    for (let i = 0; i <= 500; i++) {
+      const t = (i / 500) * Math.PI * 2 * 4 + phase;
+      const x = Math.sin(t);
+      let y = 0;
+      if (arr.length === 0) y = Math.cos(t);
+      else {
+        arr.forEach(v => { y += Math.sin(t * (v.freq / base)); });
+        y /= arr.length;
+      }
+      const px = cx + x * rad, py = cy + y * rad;
+      i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
+    }
+    c.stroke();
+    phase += 0.025;
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function renderQuiz() {
+  const t = i18n[lang], cont = document.getElementById('quizContainer');
+  cont.innerHTML = ''; answeredSet.clear(); score = 0;
+  document.getElementById('quizScore').textContent = `${t.scorePrefix}: 0 / ${t.quiz.length}`;
+  t.quiz.forEach((item, qIdx) => {
+    const card = document.createElement('div'); card.className = 'q-card';
+    card.innerHTML = `<div class="q-title">${item.q}</div>`;
+    const fb = document.createElement('div'); fb.className = 'q-feedback';
+    item.opts.forEach((optText, oIdx) => {
+      const btn = document.createElement('button'); btn.className = 'q-opt'; btn.textContent = optText;
+      btn.onclick = () => {
+        if (answeredSet.has(qIdx)) return;
+        answeredSet.add(qIdx);
+        if (oIdx === item.ans) { btn.classList.add('correct'); score++; fb.style.color = '#10b981'; }
+        else { btn.classList.add('wrong'); card.querySelectorAll('.q-opt')[item.ans].classList.add('correct'); fb.style.color = '#fca5a5'; }
+        fb.textContent = item.exp;
+        document.getElementById('quizScore').textContent = `${t.scorePrefix}: ${score} / ${t.quiz.length}`;
+      };
+      card.appendChild(btn);
+    });
+    card.appendChild(fb); cont.appendChild(card);
+  });
+}
+
+setLang('en');
+renderFretboard();
+startScope();
+</script>
+</body>
+</html>
