@@ -139,18 +139,18 @@ const answeredSet = new Set();
 const ratios = [
   { n: 1, d: 1, en: "Root 1/1", cz: "Základ 1/1" },
   { n: 9, d: 8, en: "Major 2nd", cz: "Vel. sekunda" },
+  { n: 7, d: 6, en: "Septimal m3", cz: "Sept. m3" },
+  { n: 6, d: 5, en: "Minor 3rd", cz: "Malá 3" },
   { n: 5, d: 4, en: "Pure 3rd", cz: "Čistá 3" },
   { n: 4, d: 3, en: "Pure 4th", cz: "Čistá 4" },
+  { n: 11, d: 8, en: "11th Harmonic", cz: "11. alikvot" },
   { n: 3, d: 2, en: "Pure 5th", cz: "Čistá 5" },
+  { n: 8, d: 5, en: "Minor 6th", cz: "Malá 6" },
+  { n: 13, d: 8, en: "13th Harmonic", cz: "13. alikvot" },
   { n: 5, d: 3, en: "Pure 6th", cz: "Čistá 6" },
   { n: 7, d: 4, en: "Harmonic 7th", cz: "Alikvot 7" },
   { n: 15, d: 8, en: "Pure 7th", cz: "Čistá 7" },
-  { n: 2, d: 1, en: "Octave 2/1", cz: "Oktáva 2/1" },
-  { n: 6, d: 5, en: "Minor 3rd", cz: "Malá 3" },
-  { n: 8, d: 5, en: "Minor 6th", cz: "Malá 6" },
-  { n: 11, d: 8, en: "11th Harmonic", cz: "11. alikvot" },
-  { n: 13, d: 8, en: "13th Harmonic", cz: "13. alikvot" },
-  { n: 7, d: 6, en: "Septimal m3", cz: "Sept. m3" }
+  { n: 2, d: 1, en: "Octave 2/1", cz: "Oktáva 2/1" }
 ];
 
 const i18n = {
@@ -166,7 +166,7 @@ const i18n = {
     quizHeader: "Knowledge Check (Acoustics & Harmony Quiz)",
     scorePrefix: "Score",
     pMaj: "Major Triad (4:5:6)", pMin: "Minor Triad (10:12:15)", pDom7: "Harmonic 7th (4:5:6:7)", pSpec: "Spectral 13-Limit",
-    scopeTip: "<strong>Experiment:</strong> Play <em>Major Triad (4:5:6)</em> in <em>Just Intonation</em>—integer ratios lock into a stationary geometric knot. Switch to <em>12-TET</em> and watch the pattern rotate due to acoustic beating!",
+    scopeTip: "<strong>Experiment:</strong> Play <em>Major Triad (4:5:6)</em> in <em>Just Intonation</em>—integer ratios lock into a stationary geometric knot. Switch to <em>12-TET</em> and watch the pattern rotate due to real acoustic phase drift!",
     emptyAnalysis: "Tap two or more tones on the lattice (or guitar fretboard) to hear them and calculate exact frequencies, acoustic beats, and Tartini difference tones.",
     tonesWord: "tones",
     footerAuthor: "<strong>Harmonic Lab</strong> • Acoustics & Mathematical Music Theory by <strong>Lises Analyses</strong>",
@@ -190,7 +190,7 @@ const i18n = {
     quizHeader: "Ověření znalostí (Kvíz z akustiky a harmonie)",
     scorePrefix: "Skóre",
     pMaj: "Durový kvintakord (4:5:6)", pMin: "Mollový kvintakord (10:12:15)", pDom7: "Alikvotní septakord (4:5:6:7)", pSpec: "Spektrální 13-Limit",
-    scopeTip: "<strong>Experiment:</strong> Spusť <em>Durový kvintakord (4:5:6)</em> v <em>Čistém ladění</em> – celočíselné poměry se uzamknou do nehybného uzlu. Přepni na <em>12-TET</em> a sleduj otáčení obrazce vlivem akustických rázů!",
+    scopeTip: "<strong>Experiment:</strong> Spusť <em>Durový kvintakord (4:5:6)</em> v <em>Čistém ladění</em> – celočíselné poměry se uzamknou do nehybného uzlu. Přepni na <em>12-TET</em> a sleduj reálné fázové stáčení obrazce (akustické rázy)!",
     emptyAnalysis: "Klikni na dva nebo více tónů na mřížce (nebo kytarovém hmatníku) pro přehrání a výpočet frekvencí, rázů a Tartiniho rozdílových tónů.",
     tonesWord: "tónů",
     footerAuthor: "<strong>Harmonická Laboratoř</strong> • Akustika a matematická hudební teorie: <strong>Lises Analyses</strong>",
@@ -360,8 +360,10 @@ function updateInfo() {
 }
 
 function exportScala() {
-  let scl = `! harmonic_lab_13limit.scl\n!\n13-Limit Just Intonation Scale\n ${ratios.length}\n!\n`;
-  ratios.forEach(r => { if (r.n !== r.d) scl += ` ${r.n}/${r.d}\n`; });
+  // Valid Scala (.scl) format: ascending order, excluding 1/1, exact count matching notes
+  const scaleNotes = ratios.filter(r => r.n !== r.d).sort((a, b) => (a.n / a.d) - (b.n / b.d));
+  let scl = `! harmonic_lab_13limit.scl\n!\n13-Limit Just Intonation Scale\n ${scaleNotes.length}\n!\n`;
+  scaleNotes.forEach(r => { scl += ` ${r.n}/${r.d}\n`; });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([scl], { type: 'text/plain' }));
   a.download = 'harmonic_lab_13limit.scl';
@@ -378,29 +380,41 @@ function exportScopePNG() {
 function startScope() {
   const canvas = document.getElementById('scope');
   const c = canvas.getContext('2d');
-  let phase = 0;
+  let simTime = 0;
+
   function loop() {
     c.fillStyle = 'rgba(6, 10, 20, 0.35)';
     c.fillRect(0, 0, canvas.width, canvas.height);
-    const arr = Array.from(voices.values());
+
+    const arr = Array.from(voices.values()).sort((a, b) => a.freq - b.freq);
     const cx = canvas.width / 2, cy = canvas.height / 2, rad = Math.min(cx, cy) * 0.82;
+
     c.beginPath();
     c.strokeStyle = mode === 'JI' ? '#10b981' : '#f59e0b';
     c.lineWidth = 2.5;
-    for (let i = 0; i <= 500; i++) {
-      const t = (i / 500) * Math.PI * 2 * 4 + phase;
-      const x = Math.sin(t);
+
+    // Real-time phase drift scaled by actual frequency ratios relative to lowest active tone
+    const fRef = arr.length > 0 ? arr[0].freq : base;
+    for (let i = 0; i <= 600; i++) {
+      const localT = (i / 600) * 0.032; // ~8 cycles of C4
+      const tAbs = simTime + localT;
+      const x = Math.sin(2 * Math.PI * fRef * tAbs);
       let y = 0;
-      if (arr.length === 0) y = Math.cos(t);
-      else {
-        arr.forEach(v => { y += Math.sin(t * (v.freq / base)); });
-        y /= arr.length;
+      if (arr.length === 0) {
+        y = Math.cos(2 * Math.PI * fRef * tAbs);
+      } else if (arr.length === 1) {
+        y = Math.cos(2 * Math.PI * arr[0].freq * tAbs);
+      } else {
+        for (let k = 1; k < arr.length; k++) {
+          y += Math.sin(2 * Math.PI * arr[k].freq * tAbs);
+        }
+        y /= (arr.length - 1);
       }
       const px = cx + x * rad, py = cy + y * rad;
       i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
     }
     c.stroke();
-    phase += 0.025;
+    simTime += 0.00018; // Slowed time step to clearly visualize phase drift & beats
     requestAnimationFrame(loop);
   }
   loop();
