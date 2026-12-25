@@ -2,224 +2,231 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Harmonic Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tesla Patent Lab</title>
 <style>
-  :root{--bg:#0b1120;--panel:#162032;--border:#2a3a54;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--ji:#10b981;--tet:#f59e0b}
-  *{box-sizing:border-box;font-family:system-ui,sans-serif;touch-action:manipulation}
-  body{margin:0;padding:12px;background:var(--bg);color:var(--text);display:flex;flex-direction:column;gap:12px;max-width:1200px;margin-inline:auto}
-  header,.card,footer{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
-  header,.bar,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
-  h1{margin:0;font-size:1.15rem;color:var(--accent)}
-  h2{margin:0 0 8px;font-size:.95rem;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:6px;display:flex;justify-content:space-between}
-  button,select{background:#0b1120;color:var(--text);border:1px solid var(--border);padding:7px 11px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer}
-  .lbtn{border:none;font-weight:800}.lbtn.on{background:var(--ji);color:#022c22}
-  .on-ji{background:var(--ji);color:#022c22}.on-tet{background:var(--tet);color:#451a03}
-  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
-  @media(max-width:850px){.grid{grid-template-columns:1fr}}
-  .lat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
-  @media(max-width:650px){.lat{grid-template-columns:repeat(4,1fr)}}
-  .node{display:flex;flex-direction:column;align-items:center;padding:8px 4px;min-height:54px}
-  .node.act{background:var(--ji);color:#022c22}.node.tet.act{background:var(--tet);color:#451a03}
-  .fb{display:flex;flex-direction:column;gap:4px;background:#291d18;padding:8px;border-radius:8px;overflow-x:auto}
-  .row{display:flex;gap:3px;align-items:center}.fret{flex:1;min-width:34px;height:24px;background:#3f2e26;display:flex;align-items:center;justify-content:center;font-size:.7rem;border-radius:3px;cursor:pointer}
-  .fret.act{background:var(--accent);color:#082f49;font-weight:700}
-  canvas{width:100%;height:auto;background:#060a14;border-radius:8px;border:1px solid var(--border);display:block}
-  .box{background:#0b1120;padding:10px;border-radius:8px;border:1px solid var(--border);font-size:.82rem;line-height:1.45;margin-top:8px}
-  .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-  .qopt{display:block;width:100%;text-align:left;margin-top:5px}.qopt.ok{background:#064e3b;border-color:#10b981}.qopt.no{background:#7f1d1d;border-color:#ef4444}
-  footer a{color:var(--accent);text-decoration:none;font-weight:700}
+  :root { --bg:#0b1120; --panel:#162032; --border:#2a3a54; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --pos:#ef4444; --neg:#3b82f6; --dc:#10b981; --mag:#a855f7; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+  body { margin:0; padding:12px; background:var(--bg); color:var(--text); display:flex; flex-direction:column; gap:12px; max-width:1200px; margin-inline:auto; }
+  header, .card, footer { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  header, footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+  h1 { margin:0; font-size:1.15rem; color:var(--accent); }
+  h2 { margin:0 0 8px; font-size:0.95rem; color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+  p { margin:2px 0 0; font-size:0.8rem; color:var(--muted); }
+  .lang-switch { display:flex; background:#0b1120; border:2px solid var(--dc); border-radius:8px; overflow:hidden; }
+  .lang-btn { background:transparent; color:var(--text); border:none; padding:7px 12px; font-weight:800; cursor:pointer; }
+  .lang-btn.active { background:var(--dc); color:#022c22; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
+  .tab-btn { background:#0b1120; color:var(--text); border:1px solid var(--border); padding:7px 10px; border-radius:8px; font-size:0.78rem; font-weight:600; cursor:pointer; }
+  .tab-btn.active { background:var(--accent); color:#082f49; border-color:var(--accent); }
+  .btn-ok { background:var(--dc); color:#022c22; border-color:var(--dc); font-weight:700; }
+  .grid { display:grid; grid-template-columns:1.35fr 1fr; gap:12px; }
+  @media(max-width:850px){ .grid{ grid-template-columns:1fr; } }
+  canvas { width:100%; height:auto; background:#060a14; border-radius:8px; border:1px solid var(--border); display:block; }
+  .ctrls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .box { background:#0b1120; padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-size:0.82rem; line-height:1.45; }
+  .box label { display:block; font-size:0.72rem; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .q-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+  .q-opt { display:block; width:100%; text-align:left; margin-top:6px; background:#162032; color:var(--text); border:1px solid var(--border); padding:7px 9px; border-radius:6px; font-size:0.78rem; cursor:pointer; }
+  .q-opt.ok { background:#064e3b; border-color:#10b981; color:#a7f3d0; }
+  .q-opt.no { background:#7f1d1d; border-color:#ef4444; color:#fecaca; }
+  footer a { color:var(--accent); text-decoration:none; font-weight:700; }
 </style>
 </head>
 <body>
 <header>
-  <div><h1 id="uT">Harmonic Lab</h1><div id="uS" style="font-size:.8rem;color:var(--muted)"></div></div>
-  <div style="display:flex;border:2px solid var(--ji);border-radius:8px;overflow:hidden">
-    <button class="lbtn on" id="bEN" onclick="setL('en')">EN</button>
-    <button class="lbtn" id="bCZ" onclick="setL('cz')">CZ</button>
+  <div><h1 id="tTitle">Nikola Tesla – Patent Lab</h1><p id="tSub">Simulations of Tesla's 1888–1900 patents</p></div>
+  <div class="lang-switch">
+    <button class="lang-btn active" id="bEN" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="bCZ" onclick="setLang('cz')">CZ</button>
   </div>
+  <div class="tabs" id="tabs"></div>
 </header>
-<div class="bar card">
-  <button id="mJI" class="on-ji" onclick="setM('JI')">Just Intonation</button>
-  <button id="mTET" onclick="setM('12TET')">12-TET</button>
-  <select id="wSel" onchange="voices.forEach(v=>v.osc.type=this.value)">
-    <option value="triangle">Triangle</option><option value="sine">Sine</option><option value="sawtooth">Sawtooth</option>
-  </select>
-  <button style="background:#dc2626;border-color:#dc2626" id="bStop" onclick="stopAll()">Stop</button>
-  <button onclick="expSCL()">Export .SCL</button>
-</div>
+
 <div class="grid">
-  <div style="display:flex;flex-direction:column;gap:12px">
-    <div class="card">
-      <h2><span id="h1">1. Harmonic Lattice</span><span id="cnt" style="font-size:.8rem;color:var(--muted)">0</span></h2>
-      <div style="display:flex;flex-wrap:wrap;gap:5px">
-        <button onclick="pre([[1,1],[5,4],[3,2]])">4:5:6</button>
-        <button onclick="pre([[1,1],[6,5],[3,2]])">10:12:15</button>
-        <button onclick="pre([[1,1],[5,4],[3,2],[7,4]])">4:5:6:7</button>
-        <button onclick="pre([[1,1],[5,4],[3,2],[7,4],[9,8],[11,8],[13,8]])">13-Limit</button>
-      </div>
-      <div class="lat" id="grid"></div>
+  <div class="card">
+    <h2><span id="sTitle"></span><button class="tab-btn" id="pBtn" onclick="paused=!paused;setLang(lang)"></button></h2>
+    <canvas id="cMain" width="640" height="340"></canvas>
+    <div class="ctrls">
+      <div class="box"><label><span id="lSpd">Speed</span>: <span id="vSpd">1.0×</span></label><input type="range" id="rSpd" min="0.2" max="2.5" step="0.1" value="1" oninput="upd()"></div>
+      <div class="box"><label><span id="lP2"></span>: <span id="vP2"></span></label><input type="range" id="rP2" min="0" max="100" step="5" value="80" oninput="upd()"></div>
     </div>
-    <div class="card"><h2><span id="h2">2. Guitar Fretboard (12-TET)</span></h2><div class="fb" id="fb"></div></div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;flex-direction:column;gap:12px;">
     <div class="card">
-      <h2><span id="h3">3. 2D Lissajous Scope</span><button onclick="expPNG()">PNG</button></h2>
-      <canvas id="sc" width="440" height="210"></canvas>
-      <div class="box" id="tip"></div>
+      <h2><span id="scTitle">Oscilloscope</span><button class="tab-btn btn-ok" onclick="savePNG()">PNG</button></h2>
+      <canvas id="cScope" width="440" height="190"></canvas>
     </div>
-    <div class="card"><h2><span id="h4">4. Beats &amp; Tartini Tones</span></h2><div class="box" id="ana"></div></div>
+    <div class="card"><h2><span id="thHead">Principle</span></h2><div class="box" id="thTxt"></div></div>
   </div>
 </div>
-<div class="card"><h2><span id="h5">Quiz</span><span id="qSc" style="color:var(--ji);font-size:.8rem"></span></h2><div class="qgrid" id="qBox"></div></div>
+
+<div class="card"><h2><span id="qHead">Quiz</span><span id="qScore" style="color:var(--dc);font-size:0.8rem"></span></h2><div class="q-grid" id="qBox"></div></div>
+
 <footer>
-  <div id="fColophon"><strong>Harmonic Lab</strong> • <strong>Lises Analyses</strong> • Texts &amp; visuals created in collaboration with Gemini AI</div>
-  <div><a href="https://lisesanalyses-ux.github.io/Tesla-lab-edu/">← Tesla Patent Lab</a></div>
+  <div><strong>Tesla Patent Lab</strong> • <strong>Lises Analyses</strong> • Texts & visuals created in collaboration with Gemini AI</div>
+  <div><a href="https://lisesanalyses-ux.github.io/Harmonic-lab-edu/">→ Harmonic Lab</a></div>
 </footer>
+
 <script>
-let lang='en',mode='JI',ctx=null,mst=null,score=0,done=new Set();
-const base=261.63,voices=new Map();
-const R=[
-  [1,1,'1/1','1/1'],[9,8,'Maj 2','Vel. 2'],[7,6,'7-m3','Sept. m3'],[6,5,'Min 3','Malá 3'],
-  [5,4,'Pure 3','Čistá 3'],[4,3,'Pure 4','Čistá 4'],[11,8,'11th','11. alik.'],[3,2,'Pure 5','Čistá 5'],
-  [8,5,'Min 6','Malá 6'],[13,8,'13th','13. alik.'],[5,3,'Pure 6','Čistá 6'],[7,4,'Harm 7','Alik. 7'],
-  [15,8,'Pure 7','Čistá 7'],[2,1,'Octave','Oktáva']
-];
-const T={
+let lang='en', mode='sat', paused=false, t=0, score=0, done=new Set();
+const D={
   en:{
-    t:"Harmonic Lab – Physics of Sound",s:"13-Limit Euler Lattice, Lissajous Scope & Acoustic Beats",
-    ji:"Just Intonation (Pure)",tet:"12-TET (Piano)",st:"Stop All",h1:"1. Harmonic Lattice (13-Limit)",
-    h2:"2. Guitar Fretboard (12-TET)",h3:"3. 2D Lissajous Scope",h4:"4. Beats & Tartini Tones",h5:"Quiz",
-    colophon:"<strong>Harmonic Lab</strong> • <strong>Lises Analyses</strong> • Texts &amp; visuals created in collaboration with Gemini AI",
-    tip:"Play 4:5:6 in Just Intonation (stationary knot), then switch to 12-TET to see real phase drift (beats).",
-    emp:"Select 2+ tones to calculate frequencies, beats, and Tartini difference tones.",
+    title:"Nikola Tesla – Patent Lab", sub:"Physics simulations of Tesla's 1888–1900 patents",
+    pause:"Pause", resume:"Resume", spd:"Speed", sc:"Oscilloscope (90° Grid)", th:"Principle & Task", qh:"Quiz",
+    tabs:[['sat','1. Saturation (413,353)'],['rot','2. Magnetic Valve (413,353)'],['rmf','3. Rotating Field (381,968)'],['res','4. Tesla Coil (568,176)'],['wpt','5. Wireless Power (645,576)']],
+    m:{
+      sat:{st:"Patent 413,353 – Magnetic Saturation AC→DC",p:"DC Bias",txt:"Static DC magnet pre-saturates cores in opposite directions so +AC passes Core A and −AC passes Core B. Set Bias to 0% to see symmetric AC.",ca:"Core A (+DC)",cb:"Core B (−DC)",mag:"Static DC Field"},
+      rot:{st:"Patent 413,353 – Synchronous Valve (Fig. 4)",p:"Rotor Angle",txt:"Rotating iron armature bridges poles synchronously without brush arcing. Shift angle to 90° to inspect distortion.",ca:"Coil A",cb:"Coil B"},
+      rmf:{st:"Patent 381,968 – Rotating Magnetic Field",p:"Phase B Shift",txt:"Perpendicular coils driven 90° out of phase create a constant rotating magnetic vector. Set 0° to collapse rotation.",pa:"Phase A",pb:"Phase B"},
+      res:{st:"Patent 568,176 – Resonant Transformer",p:"LC Tuning",txt:"Matched air-core LC circuits transfer energy in beats to step up voltage. Detune to 76% to watch HV collapse.",c1:"Primary C1",l1:"Primary L1",l2:"Secondary L2"},
+      wpt:{st:"Patent 645,576 – Wireless Power (1900)",p:"Receiver Tuning",txt:"Resonant oscillations between terminal and Earth power a tuned receiver (90° phase shift). Tune from 60% to 100%.",tx:"Transmitter",rx:"Receiver",ea:"Earth Return"}
+    },
     q:[
-      ["1. Why is 5:4 beatless in Just Intonation?",["Small integer frequency ratio","Higher volume","No overtones"],0,"Integer ratios align wave peaks without phase drift."],
-      ["2. Why does the Lissajous figure rotate in 12-TET?",["Irrational intervals cause phase drift","Slow screen refresh","Pitch drops"],0,"Slight cent deviations create acoustic beats."],
-      ["3. Tartini difference tone for 300 Hz & 450 Hz?",["150 Hz (f2−f1)","750 Hz","135 kHz"],0,"Non-linear ear mechanics generate |f2 − f1|."],
-      ["4. Ratio of the natural Harmonic Seventh?",["7:4","16:9","9:5"],0,"7:4 is ~31 cents flatter than 12-TET."]
+      ["1. How did Patent 413,353 rectify AC without diodes?",["DC core pre-magnetization","Friction commutator","Series battery"],0,"Pre-magnetized cores create asymmetric reactance."],
+      ["2. Which phase shift creates a rotating field (381,968)?",["0°","90°","180°"],1,"90° perpendicular coils produce a uniform rotating vector."],
+      ["3. What happens when a Tesla Coil is detuned (568,176)?",["Voltage rises","Resonant energy transfer stops","AC becomes DC"],1,"Resonant coupling requires matched LC frequencies."],
+      ["4. What enables wireless reception in Patent 645,576?",["Matching receiver resonant frequency","Overhead copper wire","Permanent magnets"],0,"Resonant tuning absorbs energy efficiently."]
     ]
   },
   cz:{
-    t:"Harmonická Laboratoř – Fyzika zvuku",s:"13-Limit Eulerova mřížka, Lissajousův osciloskop & akustické rázy",
-    ji:"Čisté ladění (JI)",tet:"12-TET (Klavír)",st:"Zastavit vše",h1:"1. Harmonická mřížka (13-Limit)",
-    h2:"2. Kytarový hmatník (12-TET)",h3:"3. 2D Lissajousův osciloskop",h4:"4. Akustické rázy & Tartiniho tóny",h5:"Kvíz",
-    colophon:"<strong>Harmonic Lab</strong> • <strong>Lises Analyses</strong> • Texty a vizuální prvky vznikly ve spolupráci s Gemini AI",
-    tip:"Spusť 4:5:6 v Čistém ladění (nehybný uzel), pak přepni na 12-TET a sleduj fázové stáčení (rázy).",
-    emp:"Vyber 2+ tóny pro výpočet frekvencí, rázů a Tartiniho rozdílových tónů.",
+    title:"Nikola Tesla – Patentová Laboratoř", sub:"Fyzikální simulace Teslových patentů (1888–1900)",
+    pause:"Pauza", resume:"Pokračovat", spd:"Rychlost", sc:"Osciloskop (Mřížka 90°)", th:"Princip & Úkol", qh:"Kvíz",
+    tabs:[['sat','1. Saturace (413,353)'],['rot','2. Mag. ventil (413,353)'],['rmf','3. Točivé pole (381,968)'],['res','4. Tesla Coil (568,176)'],['wpt','5. Bezdrátový přenos (645,576)']],
+    m:{
+      sat:{st:"Patent 413,353 – Magnetická saturace AC→DC",p:"DC Bias",txt:"Statický DC magnet předmagnetuje jádra opačně: +AC projde jádrem A a −AC jádrem B. Sniž Bias na 0 %.",ca:"Jádro A (+DC)",cb:"Jádro B (−DC)",mag:"Statické DC pole"},
+      rot:{st:"Patent 413,353 – Synchronní ventil (Fig. 4)",p:"Úhel rotoru",txt:"Rotující kotva synchronně uzavírá magnetický obvod bez jiskření. Změň úhel na 90°.",ca:"Cívka A",cb:"Cívka B"},
+      rmf:{st:"Patent 381,968 – Točivé magnetické pole",p:"Posun Fáze B",txt:"Kolmé cívky s posunem 90° tvoří rovnoměrné točivé pole. Nastav 0° pro zastavení rotace.",pa:"Fáze A",pb:"Fáze B"},
+      res:{st:"Patent 568,176 – Rezonanční transformátor",p:"Naladění LC",txt:"Shodně naladěné vzduchové LC obvody přenášejí energii v rázech. Rozlaď na 76 %.",c1:"Primár C1",l1:"Primár L1",l2:"Sekundár L2"},
+      wpt:{st:"Patent 645,576 – Bezdrátový přenos (1900)",p:"Naladění přijímače",txt:"Rezonanční oscilace mezi terminálem a zemí napájejí naladěný přijímač (posun 90°). Přelaď z 60 % na 100 %.",tx:"Vysílač",rx:"Přijímač",ea:"Zemní vedení"}
+    },
     q:[
-      ["1. Proč zní 5:4 v čistém ladění bez rázů?",["Jednoduchý celočíselný poměr","Vyšší hlasitost","Žádné alikvoty"],0,"Celočíselné poměry srovnávají fázi vln."],
-      ["2. Proč se obrazec v 12-TET otáčí?",["Iracionální poměry způsobují fázový posun","Pomalý displej","Klesá výška"],0,"Odchylka v centech vytváří akustické rázy."],
-      ["3. Tartiniho rozdílový tón pro 300 Hz a 450 Hz?",["150 Hz (f2−f1)","750 Hz","135 kHz"],0,"Nelinearita ucha vytváří |f2 − f1|."],
-      ["4. Poměr přirozené alikvotní septimy?",["7:4","16:9","9:5"],0,"7:4 je o ~31 centů níže než v 12-TET."]
+      ["1. Jak Patent 413,353 usměrnil AC bez diod?",["DC předmagnetováním jader","Třecím komutátorem","Baterií v sérii"],0,"Předmagnetovaná jádra vytvářejí asymetrickou reaktanci."],
+      ["2. Jaký posun vytváří točivé pole (381,968)?",["0°","90°","180°"],1,"Kolmé cívky s posunem 90° skládají konstantní rotující vektor."],
+      ["3. Co se stane při rozladění Tesla Coil (568,176)?",["Napětí vzroste","Přenos energie se přeruší","AC se změní na DC"],1,"Rezonanční vazba vyžaduje shodu LC frekvencí."],
+      ["4. Co umožňuje bezdrátový příjem v Patentu 645,576?",["Naladění přijímače na frekvenci vysílače","Měděný kabel","Permanentní magnety"],0,"Rezonanční naladění umožňuje příjem energie."]
     ]
   }
 };
-function setL(l){
-  lang=l;document.getElementById('bEN').className=l==='en'?'lbtn on':'lbtn';document.getElementById('bCZ').className=l==='cz'?'lbtn on':'lbtn';
-  const x=T[l];document.getElementById('uT').textContent=x.t;document.getElementById('uS').textContent=x.s;
-  document.getElementById('mJI').textContent=x.ji;document.getElementById('mTET').textContent=x.tet;document.getElementById('bStop').textContent=x.st;
-  document.getElementById('h1').textContent=x.h1;document.getElementById('h2').textContent=x.h2;document.getElementById('h3').textContent=x.h3;
-  document.getElementById('h4').textContent=x.h4;document.getElementById('h5').textContent=x.h5;document.getElementById('tip').textContent=x.tip;
-  document.getElementById('fColophon').innerHTML=x.colophon;
-  drawGrid();updInfo();drawQ();
+
+function setLang(l){
+  lang=l; document.getElementById('bEN').className=l==='en'?'lang-btn active':'lang-btn';
+  document.getElementById('bCZ').className=l==='cz'?'lang-btn active':'lang-btn';
+  const x=D[l]; document.getElementById('tTitle').textContent=x.title; document.getElementById('tSub').textContent=x.sub;
+  document.getElementById('pBtn').textContent=paused?x.resume:x.pause; document.getElementById('lSpd').textContent=x.spd;
+  document.getElementById('scTitle').textContent=x.sc; document.getElementById('thHead').textContent=x.th; document.getElementById('qHead').textContent=x.qh;
+  const tb=document.getElementById('tabs'); tb.innerHTML='';
+  x.tabs.forEach(([id,lbl])=>{ const b=document.createElement('button'); b.className='tab-btn'+(mode===id?' active':''); b.textContent=lbl; b.onclick=()=>sel(id); tb.appendChild(b); });
+  const m=x.m[mode]; document.getElementById('sTitle').textContent=m.st; document.getElementById('lP2').textContent=m.p; document.getElementById('thTxt').textContent=m.txt;
+  upd(); renderQ();
 }
-function unlock(){
-  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();mst=ctx.createGain();mst.gain.value=.25;mst.connect(ctx.destination);}
-  if(ctx.state==='suspended')ctx.resume();
+function sel(m){
+  mode=m; const r=document.getElementById('rP2');
+  if(m==='sat'){r.min=0;r.max=100;r.step=5;r.value=80;} else if(m==='rot'){r.min=-90;r.max=90;r.step=5;r.value=0;}
+  else if(m==='rmf'){r.min=0;r.max=180;r.step=5;r.value=90;} else{r.min=50;r.max=100;r.step=2;r.value=100;}
+  setLang(lang);
 }
-function fCalc(n,d){return mode==='JI'?base*(n/d):base*Math.pow(2,Math.round(12*Math.log2(n/d))/12);}
-function tog(n,d,tet=false,fretEl=null){
-  unlock();const id=n+'/'+d;
-  if(voices.has(id)){
-    const v=voices.get(id);
-    v.g.gain.setTargetAtTime(.0001,ctx.currentTime,.02);
-    setTimeout(()=>{try{v.osc.stop();}catch(e){}},60);
-    voices.delete(id);
-    if(fretEl)fretEl.classList.remove('act');
-  }else{
-    const f=tet?base*(n/d):fCalc(n,d),osc=ctx.createOscillator(),g=ctx.createGain();
-    osc.type=document.getElementById('wSel').value;osc.frequency.value=f;
-    g.gain.setValueAtTime(.001,ctx.currentTime);g.gain.setTargetAtTime(.25,ctx.currentTime,.015);
-    osc.connect(g);g.connect(mst);osc.start();
-    voices.set(id,{osc,g,f,n,d,tet});
-    if(fretEl)fretEl.classList.add('act');
-  }
-  drawGrid();updInfo();
+function upd(){
+  document.getElementById('vSpd').textContent=parseFloat(document.getElementById('rSpd').value).toFixed(1)+'×';
+  document.getElementById('vP2').textContent=document.getElementById('rP2').value+((mode==='rot'||mode==='rmf')?'°':'%');
 }
-function stopAll(){
-  voices.forEach(v=>{try{v.osc.stop();}catch(e){}});
-  voices.clear();
-  document.querySelectorAll('.fret').forEach(e=>e.classList.remove('act'));
-  drawGrid();updInfo();
-}
-function setM(m){
-  mode=m;document.getElementById('mJI').className=m==='JI'?'on-ji':'';document.getElementById('mTET').className=m==='12TET'?'on-tet':'';
-  voices.forEach(v=>{if(!v.tet){v.f=fCalc(v.n,v.d);if(ctx)v.osc.frequency.setTargetAtTime(v.f,ctx.currentTime,.02);}});
-  drawGrid();updInfo();
-}
-function pre(arr){stopAll();arr.forEach(([n,d])=>tog(n,d));}
-function drawGrid(){
-  const g=document.getElementById('grid');g.innerHTML='';
-  R.forEach(([n,d,en,cz])=>{
-    const b=document.createElement('button');b.className='node'+(mode==='12TET'?' tet':'')+(voices.has(n+'/'+d)?' act':'');
-    b.onpointerdown=e=>{e.preventDefault();tog(n,d);};
-    b.innerHTML=`<strong>${n}:${d}</strong><span style="font-size:.68rem">${lang==='en'?en:cz}</span>`;g.appendChild(b);
-  });
-  document.getElementById('cnt').textContent=voices.size;
-}
-function drawFB(){
-  const fb=document.getElementById('fb'),S=[['E4',4],['B3',-1],['G3',-5],['D3',-10],['A2',-15],['E2',-20]];
-  fb.innerHTML='';
-  S.forEach(([nm,s])=>{
-    const r=document.createElement('div');r.className='row';r.innerHTML=`<div style="width:32px;font-size:.7rem">${nm}</div>`;
-    for(let f=0;f<=12;f++){
-      const el=document.createElement('div');el.className='fret';el.textContent=f;
-      const num=Math.round(Math.pow(2,(s+f)/12)*10000);
-      el.onpointerdown=e=>{e.preventDefault();tog(num,10000,true,el);};
-      r.appendChild(el);
+function savePNG(){ const a=document.createElement('a'); a.download='tesla_'+mode+'.png'; a.href=cScope.toDataURL(); a.click(); }
+function arrow(c,x1,y1,x2,y2,col){ c.strokeStyle=col;c.fillStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-8*Math.cos(a-.4),y2-8*Math.sin(a-.4));c.lineTo(x2-8*Math.cos(a+.4),y2-8*Math.sin(a+.4));c.fill(); }
+
+const cMain=document.getElementById('cMain'), ctx=cMain.getContext('2d'), cScope=document.getElementById('cScope'), sCtx=cScope.getContext('2d');
+function loop(){
+  const spd=parseFloat(document.getElementById('rSpd').value), p2=parseFloat(document.getElementById('rP2').value);
+  if(!paused) t+=0.04*spd;
+  ctx.clearRect(0,0,640,340); const m=D[lang].m[mode];
+  if(mode==='sat'||mode==='rot'){
+    const ac=Math.sin(t), bias=mode==='sat'?p2/100:1, ph=mode==='rot'?p2*Math.PI/180:0;
+    const tp=mode==='sat'?(ac>0?ac*(.4+.6*bias):ac*(1-bias)*.4):(Math.sin(t+ph)>0?Math.max(0,ac):0);
+    const bp=mode==='sat'?(ac<0?-ac*(.4+.6*bias):-ac*(1-bias)*.4):(Math.sin(t+ph)<0?Math.max(0,-ac):0);
+    ctx.strokeStyle='#475569';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(80,170);ctx.lineTo(170,170);ctx.moveTo(170,80);ctx.lineTo(170,260);ctx.moveTo(170,80);ctx.lineTo(470,80);ctx.moveTo(170,260);ctx.lineTo(470,260);ctx.moveTo(470,80);ctx.lineTo(470,260);ctx.moveTo(470,170);ctx.lineTo(550,170);ctx.stroke();
+    ctx.fillStyle='#0f172a';ctx.strokeStyle=ac>=0?'#ef4444':'#3b82f6';ctx.beginPath();ctx.arc(60,170,24,0,6.28);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('AC',60,174);
+    ctx.fillStyle='#064e3b';ctx.strokeStyle='#10b981';ctx.fillRect(550,146,52,48);ctx.strokeRect(550,146,52,48);ctx.fillStyle='#a7f3d0';ctx.fillText('DC',576,174);
+    ctx.fillStyle=tp>.5?'#a855f7':'#1e293b';ctx.fillRect(260,60,120,40);ctx.fillStyle=bp>.5?'#a855f7':'#1e293b';ctx.fillRect(260,240,120,40);
+    ctx.fillStyle='#cbd5e1';ctx.fillText(m.ca,320,48);ctx.fillText(m.cb,320,300);
+    if(mode==='sat'){
+      ctx.fillStyle=bias>.05?'#3b0764':'#1e293b';ctx.strokeStyle='#c084fc';ctx.fillRect(265,146,110,48);ctx.strokeRect(265,146,110,48);
+      ctx.fillStyle='#f3e8ff';ctx.fillText('N / S',320,166);ctx.fillStyle='#c084fc';ctx.font='11px sans-serif';ctx.fillText(m.mag,320,184);
+    }else{
+      ctx.save();ctx.translate(320,170);ctx.rotate(t+ph);ctx.fillStyle='#94a3b8';ctx.fillRect(-12,-74,24,148);ctx.restore();
     }
-    fb.appendChild(r);
-  });
+    if(Math.abs(ac)>.1) ac>0?arrow(ctx,95,170,155,170,'#ef4444'):arrow(ctx,155,170,95,170,'#3b82f6');
+    if(Math.abs(tp)>.08){ tp>0?arrow(ctx,190,80,245,80,'#ef4444'):arrow(ctx,245,80,190,80,'#3b82f6'); tp>0?arrow(ctx,395,80,455,80,'#10b981'):arrow(ctx,455,80,395,80,'#3b82f6'); }
+    if(Math.abs(bp)>.08){ bp>0?arrow(ctx,190,260,245,260,'#3b82f6'):arrow(ctx,245,260,190,260,'#ef4444'); bp>0?arrow(ctx,395,260,455,260,'#10b981'):arrow(ctx,455,260,395,260,'#ef4444'); }
+    if(tp+bp>.08) arrow(ctx,480,170,540,170,'#10b981'); else if(tp+bp<-.08) arrow(ctx,540,170,480,170,'#3b82f6');
+  }else if(mode==='rmf'){
+    const pr=p2*Math.PI/180, ia=Math.sin(t), ib=Math.sin(t-pr);
+    ctx.strokeStyle='#334155';ctx.lineWidth=12;ctx.beginPath();ctx.arc(320,170,115,0,6.28);ctx.stroke();
+    ctx.fillStyle=ia>0?'#ef4444':'#3b82f6';ctx.fillRect(185,148,26,44);ctx.fillRect(429,148,26,44);
+    ctx.fillStyle=ib>0?'#38bdf8':'#6366f1';ctx.fillRect(298,35,44,26);ctx.fillRect(298,279,44,26);
+    ctx.save();ctx.translate(320,170);ctx.rotate(Math.atan2(ib,ia));ctx.fillStyle='#ef4444';ctx.fillRect(0,-10,44,20);ctx.fillStyle='#3b82f6';ctx.fillRect(-44,-10,44,20);ctx.restore();
+    arrow(ctx,320,170,320+ia*85,170+ib*85,'#10b981');
+  }else if(mode==='res'){
+    const cp=Math.pow(p2/100,6), bt=.5-.5*Math.cos(t*.35), sa=bt*cp;
+    ctx.strokeStyle='#38bdf8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(80,155);ctx.lineTo(120,155);ctx.moveTo(80,185);ctx.lineTo(120,185);ctx.stroke();
+    ctx.strokeStyle='#ef4444';ctx.lineWidth=5;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(210,110+i*30,15,-1.57,1.57);ctx.stroke();}
+    ctx.fillStyle='#1e293b';ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.fillRect(360,90,42,170);ctx.strokeRect(360,90,42,170);
+    ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.ellipse(381,78,40,12,0,0,6.28);ctx.fill();
+    if(sa>.45){ctx.strokeStyle='#e879f9';ctx.beginPath();ctx.moveTo(420,78);ctx.lineTo(520,50+Math.random()*40);ctx.stroke();ctx.fillStyle='#f0abfc';ctx.fillText(Math.round(sa*450)+' kV',520,45);}
+  }else{
+    const res=Math.pow(p2/100,7), osc=Math.abs(Math.cos(t*2))*res;
+    ctx.fillStyle='#1e293b';ctx.fillRect(40,270,560,28);ctx.fillStyle='#94a3b8';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(m.ea,320,288);
+    ctx.strokeStyle='#94a3b8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(110,270);ctx.lineTo(130,110);ctx.lineTo(150,270);ctx.moveTo(490,270);ctx.lineTo(510,110);ctx.lineTo(530,270);ctx.stroke();
+    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(130,95,20,0,6.28);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(m.tx,130,65);
+    ctx.fillStyle=res>.5?`rgba(56,189,248,${.4+osc*.6})`:'#334155';ctx.beginPath();ctx.arc(510,95,20,0,6.28);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(m.rx,510,65);
+    ctx.strokeStyle='#a855f7';ctx.beginPath();for(let x=155;x<=485;x+=5){const y=140+Math.sin((x-155)/330*9.42)*Math.sin(t*2)*30;x===155?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    ctx.fillStyle=`rgba(250,204,21,${.15+osc*.85})`;ctx.beginPath();ctx.arc(575,190,18,0,6.28);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(Math.round(res*100)+'%',575,225);
+  }
+  drawScope(p2); requestAnimationFrame(loop);
 }
-function updInfo(){
-  const b=document.getElementById('ana'),arr=Array.from(voices.values()).sort((a,b)=>a.f-b.f);
-  if(!arr.length){b.textContent=T[lang].emp;return;}
-  let s=arr.map(v=>`${v.tet?'12-TET':v.n+':'+v.d} (${v.f.toFixed(1)} Hz)`).join(', ');
-  if(arr.length>=2)s+=`<br><strong>Tartini / Beat (f_max − f_min):</strong> ${(arr[arr.length-1].f-arr[0].f).toFixed(2)} Hz`;
-  b.innerHTML=s;
+
+function drawScope(p2){
+  sCtx.fillStyle='#060a14';sCtx.fillRect(0,0,440,190);sCtx.strokeStyle='#1e293b';sCtx.beginPath();sCtx.moveTo(0,95);sCtx.lineTo(440,95);
+  for(let gx=440;gx>0;gx-=52.3){sCtx.moveTo(gx,0);sCtx.lineTo(gx,190);}sCtx.stroke();
+  const bias=p2/100, pr=p2*Math.PI/180, cp=Math.pow(p2/100,6);
+  for(let p=0;p<2;p++){
+    sCtx.beginPath();sCtx.lineWidth=2;sCtx.strokeStyle=p===0?'rgba(239,68,68,.5)':(mode==='rmf'?'#38bdf8':'#10b981');
+    for(let x=0;x<440;x++){
+      const tt=t-(440-x)*.03, ac=Math.sin(tt); let y=0;
+      if(mode==='sat') y=p===0?ac:Math.abs(ac)*bias+ac*(1-bias)*.4;
+      else if(mode==='rot'){ if(p===0)y=ac; else{const v=Math.sin(tt+pr);y=(v>0&&ac>0)?ac:(v<0&&ac<0)?-ac:0;} }
+      else if(mode==='rmf') y=p===0?Math.sin(tt):Math.sin(tt-pr);
+      else if(mode==='res'){ const b=.5-.5*Math.cos(tt*.35),c=Math.sin(tt*3.5); y=p===0?c*(1-b*cp*.7)*.7:c*b*cp*.95; }
+      else y=p===0?Math.sin(tt*2)*.85:Math.cos(tt*2)*.85*cp;
+      const py=95-y*72; x===0?sCtx.moveTo(x,py):sCtx.lineTo(x,py);
+    }
+    sCtx.stroke();
+  }
 }
-function expSCL(){
-  const ns=R.filter(r=>r[0]!==r[1]);let s=`! harmonic_lab.scl\n!\n13-Limit Scale\n ${ns.length}\n!\n`;ns.forEach(r=>s+=` ${r[0]}/${r[1]}\n`);
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s]));a.download='harmonic_lab.scl';a.click();
-}
-function expPNG(){const a=document.createElement('a');a.download='lissajous.png';a.href=document.getElementById('sc').toDataURL();a.click();}
-function drawQ(){
-  const x=T[lang],qb=document.getElementById('qBox');qb.innerHTML='';done.clear();score=0;document.getElementById('qSc').textContent='0 / '+x.q.length;
+
+function renderQ(){
+  const x=D[lang], qb=document.getElementById('qBox'); qb.innerHTML=''; done.clear(); score=0;
+  document.getElementById('qScore').textContent='0 / '+x.q.length;
   x.q.forEach((it,qi)=>{
-    const c=document.createElement('div');c.className='box';c.innerHTML='<strong>'+it[0]+'</strong>';
-    const fb=document.createElement('div');fb.style.cssText='font-size:.74rem;margin-top:5px;color:var(--muted)';
+    const c=document.createElement('div'); c.className='box'; c.innerHTML='<strong>'+it[0]+'</strong>';
+    const fb=document.createElement('div'); fb.style.cssText='font-size:0.75rem;margin-top:6px;color:var(--muted)';
     it[1].forEach((op,oi)=>{
-      const b=document.createElement('button');b.className='qopt';b.textContent=op;
-      b.onclick=()=>{if(done.has(qi))return;done.add(qi);if(oi===it[2]){b.classList.add('ok');score++;fb.style.color='#10b981';}else{b.classList.add('no');c.querySelectorAll('.qopt')[it[2]].classList.add('ok');fb.style.color='#fca5a5';}fb.textContent=it[3];document.getElementById('qSc').textContent=score+' / '+x.q.length;};
+      const b=document.createElement('button'); b.className='q-opt'; b.textContent=op;
+      b.onclick=()=>{
+        if(done.has(qi))return; done.add(qi);
+        if(oi===it[2]){b.classList.add('ok');score++;fb.style.color='#10b981';}
+        else{b.classList.add('no');c.querySelectorAll('.q-opt')[it[2]].classList.add('ok');fb.style.color='#fca5a5';}
+        fb.textContent=it[3];
+        document.getElementById('qScore').textContent=score+' / '+x.q.length;
+      };
       c.appendChild(b);
     });
-    c.appendChild(fb);qb.appendChild(c);
+    c.appendChild(fb); qb.appendChild(c);
   });
 }
-const sc=document.getElementById('sc'),sCtx=sc.getContext('2d');let st=0;
-function loop(){
-  sCtx.fillStyle='rgba(6,10,20,.35)';sCtx.fillRect(0,0,440,210);
-  const arr=Array.from(voices.values()).sort((a,b)=>a.f-b.f),f0=arr.length?arr[0].f:base;
-  sCtx.beginPath();sCtx.strokeStyle=mode==='JI'?'#10b981':'#f59e0b';sCtx.lineWidth=2.2;
-  for(let i=0;i<=500;i++){
-    const tt=st+(i/500)*.03,x=Math.sin(6.283*f0*tt);let y=0;
-    if(arr.length<=1)y=Math.cos(6.283*f0*tt);else{for(let k=1;k<arr.length;k++)y+=Math.sin(6.283*arr[k].f*tt);y/=(arr.length-1);}
-    const px=220+x*170,py=105+y*85;i===0?sCtx.moveTo(px,py):sCtx.lineTo(px,py);
-  }
-  sCtx.stroke();st+=.00018;requestAnimationFrame(loop);
-}
-setL('en');drawFB();loop();
+
+setLang('en');
+loop();
 </script>
 </body>
 </html>
