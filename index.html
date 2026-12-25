@@ -17,15 +17,15 @@
   .on-ji{background:var(--ji);color:#022c22}.on-tet{background:var(--tet);color:#451a03}
   .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
   @media(max-width:850px){.grid{grid-template-columns:1fr}}
-  .lat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .lat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
   @media(max-width:650px){.lat{grid-template-columns:repeat(4,1fr)}}
   .node{display:flex;flex-direction:column;align-items:center;padding:8px 4px;min-height:54px}
   .node.act{background:var(--ji);color:#022c22}.node.tet.act{background:var(--tet);color:#451a03}
   .fb{display:flex;flex-direction:column;gap:4px;background:#291d18;padding:8px;border-radius:8px;overflow-x:auto}
-  .row{display:flex;gap:3px}.fret{flex:1;min-width:34px;height:24px;background:#3f2e26;display:flex;align-items:center;justify-content:center;font-size:.7rem;border-radius:3px;cursor:pointer}
+  .row{display:flex;gap:3px;align-items:center}.fret{flex:1;min-width:34px;height:24px;background:#3f2e26;display:flex;align-items:center;justify-content:center;font-size:.7rem;border-radius:3px;cursor:pointer}
   .fret.act{background:var(--accent);color:#082f49;font-weight:700}
   canvas{width:100%;height:auto;background:#060a14;border-radius:8px;border:1px solid var(--border);display:block}
-  .box{background:#0b1120;padding:10px;border-radius:8px;border:1px solid var(--border);font-size:.82rem;line-height:1.45}
+  .box{background:#0b1120;padding:10px;border-radius:8px;border:1px solid var(--border);font-size:.82rem;line-height:1.45;margin-top:8px}
   .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
   .qopt{display:block;width:100%;text-align:left;margin-top:5px}.qopt.ok{background:#064e3b;border-color:#10b981}.qopt.no{background:#7f1d1d;border-color:#ef4444}
   footer a{color:var(--accent);text-decoration:none;font-weight:700}
@@ -68,13 +68,13 @@
       <canvas id="sc" width="440" height="210"></canvas>
       <div class="box" id="tip"></div>
     </div>
-    <div class="card"><h2><span id="h4">4. Beats & Tartini Tones</span></h2><div class="box" id="ana"></div></div>
+    <div class="card"><h2><span id="h4">4. Beats &amp; Tartini Tones</span></h2><div class="box" id="ana"></div></div>
   </div>
 </div>
 <div class="card"><h2><span id="h5">Quiz</span><span id="qSc" style="color:var(--ji);font-size:.8rem"></span></h2><div class="qgrid" id="qBox"></div></div>
 <footer>
-  <div><strong>Harmonic Lab</strong> • <strong>Lises Analyses</strong></div>
-  <div><a href="https://github.io">← Tesla Patent Lab</a></div>
+  <div id="fColophon"><strong>Harmonic Lab</strong> • <strong>Lises Analyses</strong> • Texts &amp; visuals created in collaboration with Gemini AI</div>
+  <div><a href="https://lisesanalyses-ux.github.io/Tesla-lab-edu/">← Tesla Patent Lab</a></div>
 </footer>
 <script>
 let lang='en',mode='JI',ctx=null,mst=null,score=0,done=new Set();
@@ -89,7 +89,8 @@ const T={
   en:{
     t:"Harmonic Lab – Physics of Sound",s:"13-Limit Euler Lattice, Lissajous Scope & Acoustic Beats",
     ji:"Just Intonation (Pure)",tet:"12-TET (Piano)",st:"Stop All",h1:"1. Harmonic Lattice (13-Limit)",
-    h2:"2. Guitar Fretboard (12-TET)",h3:"3. 2D Lissajous Scope",h4:"4. Acoustic Beats & Tartini Tones",h5:"Quiz",
+    h2:"2. Guitar Fretboard (12-TET)",h3:"3. 2D Lissajous Scope",h4:"4. Beats & Tartini Tones",h5:"Quiz",
+    colophon:"<strong>Harmonic Lab</strong> • <strong>Lises Analyses</strong> • Texts &amp; visuals created in collaboration with Gemini AI",
     tip:"Play 4:5:6 in Just Intonation (stationary knot), then switch to 12-TET to see real phase drift (beats).",
     emp:"Select 2+ tones to calculate frequencies, beats, and Tartini difference tones.",
     q:[
@@ -103,6 +104,7 @@ const T={
     t:"Harmonická Laboratoř – Fyzika zvuku",s:"13-Limit Eulerova mřížka, Lissajousův osciloskop & akustické rázy",
     ji:"Čisté ladění (JI)",tet:"12-TET (Klavír)",st:"Zastavit vše",h1:"1. Harmonická mřížka (13-Limit)",
     h2:"2. Kytarový hmatník (12-TET)",h3:"3. 2D Lissajousův osciloskop",h4:"4. Akustické rázy & Tartiniho tóny",h5:"Kvíz",
+    colophon:"<strong>Harmonic Lab</strong> • <strong>Lises Analyses</strong> • Texty a vizuální prvky vznikly ve spolupráci s Gemini AI",
     tip:"Spusť 4:5:6 v Čistém ladění (nehybný uzel), pak přepni na 12-TET a sleduj fázové stáčení (rázy).",
     emp:"Vyber 2+ tóny pro výpočet frekvencí, rázů a Tartiniho rozdílových tónů.",
     q:[
@@ -119,6 +121,7 @@ function setL(l){
   document.getElementById('mJI').textContent=x.ji;document.getElementById('mTET').textContent=x.tet;document.getElementById('bStop').textContent=x.st;
   document.getElementById('h1').textContent=x.h1;document.getElementById('h2').textContent=x.h2;document.getElementById('h3').textContent=x.h3;
   document.getElementById('h4').textContent=x.h4;document.getElementById('h5').textContent=x.h5;document.getElementById('tip').textContent=x.tip;
+  document.getElementById('fColophon').innerHTML=x.colophon;
   drawGrid();updInfo();drawQ();
 }
 function unlock(){
@@ -126,13 +129,30 @@ function unlock(){
   if(ctx.state==='suspended')ctx.resume();
 }
 function fCalc(n,d){return mode==='JI'?base*(n/d):base*Math.pow(2,Math.round(12*Math.log2(n/d))/12);}
-function tog(n,d,tet=false){
+function tog(n,d,tet=false,fretEl=null){
   unlock();const id=n+'/'+d;
-  if(voices.has(id)){const v=voices.get(id);v.g.gain.setTargetAtTime(.0001,ctx.currentTime,.02);setTimeout(()=>{try{v.osc.stop();}catch(e){}},60);voices.delete(id);}
-  else{const f=tet?base*(n/d):fCalc(n,d),osc=ctx.createOscillator(),g=ctx.createGain();osc.type=document.getElementById('wSel').value;osc.frequency.value=f;g.gain.setValueAtTime(.001,ctx.currentTime);g.gain.setTargetAtTime(.25,ctx.currentTime,.015);osc.connect(g);g.connect(mst);osc.start();voices.set(id,{osc,g,f,n,d,tet});}
+  if(voices.has(id)){
+    const v=voices.get(id);
+    v.g.gain.setTargetAtTime(.0001,ctx.currentTime,.02);
+    setTimeout(()=>{try{v.osc.stop();}catch(e){}},60);
+    voices.delete(id);
+    if(fretEl)fretEl.classList.remove('act');
+  }else{
+    const f=tet?base*(n/d):fCalc(n,d),osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.type=document.getElementById('wSel').value;osc.frequency.value=f;
+    g.gain.setValueAtTime(.001,ctx.currentTime);g.gain.setTargetAtTime(.25,ctx.currentTime,.015);
+    osc.connect(g);g.connect(mst);osc.start();
+    voices.set(id,{osc,g,f,n,d,tet});
+    if(fretEl)fretEl.classList.add('act');
+  }
   drawGrid();updInfo();
 }
-function stopAll(){voices.forEach(v=>{try{v.osc.stop();}catch(e){}});voices.clear();document.querySelectorAll('.fret').forEach(e=>e.classList.remove('act'));drawGrid();updInfo();}
+function stopAll(){
+  voices.forEach(v=>{try{v.osc.stop();}catch(e){}});
+  voices.clear();
+  document.querySelectorAll('.fret').forEach(e=>e.classList.remove('act'));
+  drawGrid();updInfo();
+}
 function setM(m){
   mode=m;document.getElementById('mJI').className=m==='JI'?'on-ji':'';document.getElementById('mTET').className=m==='12TET'?'on-tet':'';
   voices.forEach(v=>{if(!v.tet){v.f=fCalc(v.n,v.d);if(ctx)v.osc.frequency.setTargetAtTime(v.f,ctx.currentTime,.02);}});
@@ -150,9 +170,15 @@ function drawGrid(){
 }
 function drawFB(){
   const fb=document.getElementById('fb'),S=[['E4',4],['B3',-1],['G3',-5],['D3',-10],['A2',-15],['E2',-20]];
+  fb.innerHTML='';
   S.forEach(([nm,s])=>{
     const r=document.createElement('div');r.className='row';r.innerHTML=`<div style="width:32px;font-size:.7rem">${nm}</div>`;
-    for(let f=0;f<=12;f++){const el=document.createElement('div');el.className='fret';el.textContent=f;el.onpointerdown=e=>{e.preventDefault();tog(Math.round(Math.pow(2,(s+f)/12)*10000),10000,true);el.classList.toggle('act');};r.appendChild(el);}
+    for(let f=0;f<=12;f++){
+      const el=document.createElement('div');el.className='fret';el.textContent=f;
+      const num=Math.round(Math.pow(2,(s+f)/12)*10000);
+      el.onpointerdown=e=>{e.preventDefault();tog(num,10000,true,el);};
+      r.appendChild(el);
+    }
     fb.appendChild(r);
   });
 }
